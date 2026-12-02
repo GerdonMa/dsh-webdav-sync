@@ -1,7 +1,7 @@
 {
   "name": "dsh-webdav-sync",
-  "version": "0.1.0",
-  "description": "DeepSeek Harness 跨设备同步插件：把 DSH 的「设置与状态」（agent 预设、定时任务、自动化任务、任务看板、cordis.patch.yml 配置）同步到 WebDAV。明确不含会话历史与附件。零第三方运行时依赖（用 Node 内置 fetch 手写 WebDAV 客户端）。服务端提供 sync_* 工具 + HTTP 路由，客户端提供侧栏页。",
+  "version": "0.2.0",
+  "description": "DeepSeek Harness 跨设备同步插件：把 DSH 的「设置与状态」（agent 预设、skills 自定义技能、定时任务、自动化任务、任务看板、cordis.patch.yml 配置）同步到 WebDAV。增量推送，二进制安全；明确不含会话历史与附件。零第三方运行时依赖（用 Node 内置 fetch 手写 WebDAV 客户端）。服务端提供 sync_* 工具 + HTTP 路由，客户端提供侧栏页。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

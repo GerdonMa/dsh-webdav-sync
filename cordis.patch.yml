@@ -9,3 +9,4 @@
         username: ''
         password: ''
         scope: []
+        syncSkills: true

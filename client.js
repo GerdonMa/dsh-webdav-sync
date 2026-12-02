@@ -50,8 +50,8 @@ window.__ModuleLoader__.load({
 			'state.none': '尚未执行任何操作',
 			'state.empty': '（空）',
 
-			'summary.push': '已推送 {count} 个文件',
-			'summary.pull': '已拉取 {count} 个文件，跳过 {skipped} 个',
+			'summary.push': '已推送 {count} 个文件（内容未变跳过 {skipped} 个）',
+			'summary.pull': '已拉取 {count} 个文件，已是最新 {unchanged} 个，跳过 {skipped} 个',
 			'summary.pullBackup': '拉取前的本地备份：{dir}',
 			'summary.status': '共 {total} 项：一致 {up} · 本地有改动 {changed} · 仅本地 {localOnly} · 仅云端 {remoteOnly}',
 			'summary.noRemote': '云端还没有数据，请先执行「推送到云端」。',
@@ -64,6 +64,7 @@ window.__ModuleLoader__.load({
 			'list.applied': '已同步',
 			'list.skipped': '已跳过',
 			'list.pushed': '已推送',
+			'diff.binary': '（二进制文件，只比较大小）',
 			'label.none': '—',
 			'notice.error': '请求失败',
 			'label.remoteUrlEmpty': '请先填写 WebDAV 地址。',
@@ -104,8 +105,8 @@ window.__ModuleLoader__.load({
 			'state.none': 'Nothing run yet',
 			'state.empty': '(empty)',
 
-			'summary.push': 'Pushed {count} files',
-			'summary.pull': 'Pulled {count} files, skipped {skipped}',
+			'summary.push': 'Pushed {count} files (skipped {skipped} unchanged)',
+			'summary.pull': 'Pulled {count} files, {unchanged} already current, skipped {skipped}',
 			'summary.pullBackup': 'Local backup before pull: {dir}',
 			'summary.status': '{total} items: up-to-date {up} · changed {changed} · local-only {localOnly} · remote-only {remoteOnly}',
 			'summary.noRemote': 'Nothing on the cloud yet; push first.',
@@ -118,6 +119,7 @@ window.__ModuleLoader__.load({
 			'list.applied': 'Synced',
 			'list.skipped': 'Skipped',
 			'list.pushed': 'Pushed',
+			'diff.binary': '(binary file; size comparison only)',
 			'label.none': '—',
 			'notice.error': 'Request failed',
 			'label.remoteUrlEmpty': 'Fill in the WebDAV URL first.',
@@ -256,7 +258,7 @@ window.__ModuleLoader__.load({
 				return h(
 					'div',
 					null,
-					h('p', { className: 'wds-meta' }, t('summary.push', { count: result.pushed })),
+					h('p', { className: 'wds-meta' }, t('summary.push', { count: result.pushed, skipped: result.skipped || 0 })),
 					fileList('list.pushed', result.files, t)
 				);
 			}
@@ -264,10 +266,14 @@ window.__ModuleLoader__.load({
 				return h(
 					'div',
 					null,
-					h('p', { className: 'wds-meta' }, t('summary.pull', { count: result.pulled, skipped: result.skipped })),
+					h('p', { className: 'wds-meta' }, t('summary.pull', {
+						count: result.pulled,
+						unchanged: result.unchanged || 0,
+						skipped: result.skipped || 0
+					})),
 					result.backupDir ? h('p', { className: 'wds-meta' }, t('summary.pullBackup', { dir: result.backupDir })) : null,
 					fileList('list.applied', result.applied, t),
-					fileList('list.skipped', result.skipped, t)
+					fileList('list.skipped', Array.isArray(result.skippedFiles) ? result.skippedFiles : [], t)
 				);
 			}
 			if (result.remote === false) {
@@ -289,15 +295,17 @@ window.__ModuleLoader__.load({
 						'div',
 						{ key: c.path, className: 'wds-diffFile' },
 						h('div', { className: 'wds-listTitle' }, c.path),
-						h(
-							'pre',
-							{ className: 'wds-diff' },
-							(Array.isArray(c.diff) ? c.diff : []).map((d, i) => h(
-								'div',
-								{ key: i, className: `wds-diffLine wds-diffLine-${d.op === '+' ? 'add' : d.op === '-' ? 'del' : 'ctx'}` },
-								`${d.op} ${d.line}`
-							))
-						)
+						c.binary
+							? h('p', { className: 'wds-meta' }, `${t('diff.binary')} ${c.localSize} B → ${c.remoteSize} B`)
+							: h(
+								'pre',
+								{ className: 'wds-diff' },
+								(Array.isArray(c.diff) ? c.diff : []).map((d, i) => h(
+									'div',
+									{ key: i, className: `wds-diffLine wds-diffLine-${d.op === '+' ? 'add' : d.op === '-' ? 'del' : 'ctx'}` },
+									`${d.op} ${d.line}`
+								))
+							)
 					)),
 					fileList('list.remoteOnly', remoteOnly, t),
 					fileList('list.localOnly', localOnly, t)
